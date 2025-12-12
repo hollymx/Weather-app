@@ -3,7 +3,11 @@ import { Page,
   Block, 
   List, 
   ListInput, 
-  Button } 
+  Button,
+  Card, 
+  CardHeader, 
+  CardContent
+ } 
   from 'framework7-react';
 
 const HomePage = () => {
@@ -66,6 +70,7 @@ const HomePage = () => {
         humidity_avg: Math.round(d.humidities.reduce((a, b) => a + b) / d.humidities.length),
         wind_avg: Math.round(d.winds.reduce((a, b) => a + b) / d.winds.length),
         description: d.descriptions[0],
+        icon: forecastData.list.find(item => item.dt_txt.startsWith(date)).weather[0].icon,
       }));
 
       setForecast(formatted);
@@ -100,11 +105,22 @@ const HomePage = () => {
       {weather && (
         <Block>
           <h3>Current Weather</h3>
-          <p><strong>{weather.name}</strong></p>
-          <p>Temperature: {weather.main.temp} °C</p>
-          <p>Humidity: {weather.main.humidity}%</p>
-          <p>Wind: {weather.wind.speed} m/s</p>
-          <p>Condition: {weather.weather[0].description}</p>
+          <Card>
+            <CardHeader>
+              <strong>{weather.name}</strong>
+            </CardHeader>
+            <CardContent style={{ textAlign: 'center' }}>
+              <img 
+                src={`https://openweathermap.org/img/wn/${weather.weather[0].icon}@2x.png`} 
+                alt={weather.weather[0].description} 
+                style={{ width: '80px', height: '80px' }}
+              />
+              <p>Temperature: {weather.main.temp} °C</p>
+              <p>Humidity: {weather.main.humidity}%</p>
+              <p>Wind: {weather.wind.speed} m/s</p>
+              <p>{weather.weather[0].description}</p>
+            </CardContent>
+          </Card>
         </Block>
       )}
 
@@ -112,16 +128,27 @@ const HomePage = () => {
       {forecast.length > 0 && (
         <Block>
           <h3>5-Day Forecast</h3>
-          {forecast.map((day) => (
-            <div key={day.date} style={{ marginBottom: "12px" }}>
-              <p><strong>{day.date}</strong></p>
-              <p>High: {day.temp_max} °C</p>
-              <p>Low: {day.temp_min} °C</p>
-              <p>Humidity: {day.humidity_avg}%</p>
-              <p>Wind: {day.wind_avg} m/s</p>
-              <p>Condition: {day.description}</p>
-            </div>
-          ))}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
+            {forecast.map((day) => (
+              <Card key={day.date} style={{ width: '160px' }}>
+                <CardHeader>
+                  <strong>{day.date}</strong>
+                </CardHeader>
+                <CardContent style={{ textAlign: 'center' }}>
+                  <img 
+                    src={`https://openweathermap.org/img/wn/${day.icon}@2x.png`} 
+                    alt={day.description} 
+                    style={{ width: '80px', height: '80px' }}
+                  />
+                  <p>High: {day.temp_max} °C</p>
+                  <p>Low: {day.temp_min} °C</p>
+                  <p>Humidity: {day.humidity_avg}%</p>
+                  <p>Wind: {day.wind_avg} m/s</p>
+                  <p>{day.description}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         </Block>
       )}
     </Page>
